@@ -111,6 +111,8 @@
 **
 ****************************************************************************/
 
+#define OPENSSL_SUPPRESS_DEPRECATED
+
 #ifdef _MSC_VER
 #include "stdafx.h"
 #else

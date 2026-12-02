@@ -129,9 +129,6 @@
 #include "openssl/crypto.h"
 #include "openssl/err.h" // Error reporting
 #include "openssl/rand.h"
-#ifndef OPENSSL_NO_DH
-#include "openssl/dh.h"
-#endif
 
 #ifdef _MSC_VER
 
@@ -150,156 +147,6 @@
 #endif
 
 namespace FIX {
-
-#ifndef OPENSSL_NO_DH
-static DH *load_dh_param(const char *dhfile) {
-  DH *ret = NULL;
-  BIO *bio;
-
-  if ((bio = BIO_new_file(dhfile, "r")) == NULL) {
-    goto err;
-  }
-  ret = PEM_read_bio_DHparams(bio, NULL, NULL, NULL);
-err:
-  if (bio != NULL) {
-    BIO_free(bio);
-  }
-  return (ret);
-}
-
-#if (OPENSSL_VERSION_NUMBER < 0x10100000L)
-/* OpenSSL Pre-1.1.0 compatibility */
-/* Taken from OpenSSL 1.1.0 snapshot 20160410 */
-static int DH_set0_pqg(DH *dh, BIGNUM *p, BIGNUM *q, BIGNUM *g) {
-  /* q is optional */
-  if (p == NULL || g == NULL) {
-    return 0;
-  }
-  BN_free(dh->p);
-  BN_free(dh->q);
-  BN_free(dh->g);
-  dh->p = p;
-  dh->q = q;
-  dh->g = g;
-
-  if (q != NULL) {
-    dh->length = BN_num_bits(q);
-  }
-
-  return 1;
-}
-#endif
-
-/*
- * Grab well-defined DH parameters from OpenSSL, see the BN_get_rfc*
- * functions in <openssl/bn.h> for all available primes.
- */
-static DH *make_dh_params(BIGNUM *(*prime)(BIGNUM *)) {
-  DH *dh = DH_new();
-  BIGNUM *p, *g;
-
-  if (!dh) {
-    return NULL;
-  }
-  p = prime(NULL);
-  g = BN_new();
-  if (g != NULL) {
-    BN_set_word(g, 2);
-  }
-  if (!p || !g || !DH_set0_pqg(dh, p, NULL, g)) {
-    DH_free(dh);
-    BN_free(p);
-    BN_free(g);
-    return NULL;
-  }
-  return dh;
-}
-
-/* Storage and initialization for DH parameters. */
-static struct dhparam {
-  BIGNUM *(*const prime)(BIGNUM *); /* function to generate... */
-  DH *dh;                           /* ...this, used for keys.... */
-  const unsigned int min;           /* ...of length >= this. */
-} dhparams[]
-    = {{get_rfc3526_prime_8192, NULL, 6145},
-       {get_rfc3526_prime_6144, NULL, 4097},
-       {get_rfc3526_prime_4096, NULL, 3073},
-       {get_rfc3526_prime_3072, NULL, 2049},
-       {get_rfc3526_prime_2048, NULL, 1025},
-       {get_rfc2409_prime_1024, NULL, 0}};
-
-static void init_dh_params(void) {
-  unsigned n;
-
-  for (n = 0; n < sizeof(dhparams) / sizeof(dhparams[0]); n++) {
-    dhparams[n].dh = make_dh_params(dhparams[n].prime);
-  }
-}
-
-static void free_dh_params(void) {
-  unsigned n;
-
-  /* DH_free() is a noop for a NULL parameter, so these are harmless
-   * in the (unexpected) case where these variables are already
-   * NULL. */
-  for (n = 0; n < sizeof(dhparams) / sizeof(dhparams[0]); n++) {
-    DH_free(dhparams[n].dh);
-    dhparams[n].dh = NULL;
-  }
-}
-
-/* Hand out the same DH structure though once generated as we leak
- * memory otherwise and freeing the structure up after use would be
- * hard to track and in fact is not needed at all as it is safe to
- * use the same parameters over and over again security wise (in
- * contrast to the keys itself) and code safe as the returned structure
- * is duplicated by OpenSSL anyway. Hence no modification happens
- * to our copy. */
-DH *modssl_get_dh_params(unsigned keylen) {
-  unsigned n;
-
-  for (n = 0; n < sizeof(dhparams) / sizeof(dhparams[0]); n++) {
-    if (keylen >= dhparams[n].min) {
-      return dhparams[n].dh;
-    }
-  }
-
-  return NULL; /* impossible to reach. */
-}
-
-/*
- * Hand out standard DH parameters, based on the authentication strength
- */
-DH *ssl_callback_TmpDH(SSL *ssl, int exportvar, int keylen) {
-  EVP_PKEY *pkey;
-  int type;
-
-  pkey = SSL_get_privatekey(ssl);
-#if OPENSSL_VERSION_NUMBER < 0x10100000L
-  type = pkey ? EVP_PKEY_type(pkey->type) : EVP_PKEY_NONE;
-#else
-  type = pkey ? EVP_PKEY_base_id(pkey) : EVP_PKEY_NONE;
-#endif
-
-  /*
-   * OpenSSL will call us with either keylen == 512 or keylen == 1024
-   * (see the definition of SSL_EXPORT_PKEYLENGTH in ssl_locl.h).
-   * Adjust the DH parameter length according to the size of the
-   * RSA/DSA private key used for the current connection, and always
-   * use at least 1024-bit parameters.
-   * Note: This may cause interoperability issues with implementations
-   * which limit their DH support to 1024 bit - e.g. Java 7 and earlier.
-   * In this case, SSLCertificateFile can be used to specify fixed
-   * 1024-bit DH parameters (with the effect that OpenSSL skips this
-   * callback).
-   */
-  if ((type == EVP_PKEY_RSA) || (type == EVP_PKEY_DSA)) {
-    keylen = EVP_PKEY_bits(pkey);
-  }
-
-  return modssl_get_dh_params(keylen);
-}
-#endif
 
 /* Mutex to protect ssl init and terminate */
 static Mutex ssl_mutex;
@@ -335,16 +182,11 @@ void ssl_init() {
 #endif
   SSL_library_init();           // Initialize OpenSSL's SSL libraries
   SSL_load_error_strings();     // Load SSL error strings
-  ERR_load_BIO_strings();       // Load BIO error strings
   OpenSSL_add_all_algorithms(); // Load all available encryption algorithms
 
   ssl_rand_seed();
 
   ssl_initialized = 1;
-
-#ifndef OPENSSL_NO_DH
-  init_dh_params();
-#endif
 
   return;
 }
@@ -359,10 +201,6 @@ void ssl_term() {
   }
 
   thread_cleanup();
-
-#ifndef OPENSSL_NO_DH
-  free_dh_params();
-#endif
 }
 
 void ssl_socket_close(socket_handle socket, SSL *ssl) {
@@ -1010,35 +848,15 @@ void setCtxOptions(SSL_CTX *ctx, long options) {
 #endif
 }
 
-int enable_DH_ECDH(SSL_CTX *ctx, const char *certFile) {
+int enable_DH_ECDH(SSL_CTX *ctx, const char *) {
 #ifndef OPENSSL_NO_DH
-  int no_dhe = 0;
-  if (!no_dhe) {
-    DH *dh = NULL;
-
-    if (certFile) {
-      dh = load_dh_param(certFile);
-    }
-
-    if (dh != NULL) {
-      SSL_CTX_set_tmp_dh(ctx, dh);
-
-      DH_free(dh);
-    } else {
-      SSL_CTX_set_tmp_dh_callback(ctx, ssl_callback_TmpDH);
-    }
-    //(void)BIO_flush(bio_s_out);
-  }
+  SSL_CTX_set_dh_auto(ctx, 1);
 #endif
 
 #ifndef OPENSSL_NO_ECDH
-  EC_KEY *ecdh;
-  ecdh = EC_KEY_new_by_curve_name(NID_X9_62_prime256v1);
-  if (ecdh == NULL) {
+  if (SSL_CTX_set1_curves_list(ctx, "P-256") != 1) {
     return 2;
   }
-  SSL_CTX_set_tmp_ecdh(ctx, ecdh);
-  EC_KEY_free(ecdh);
 #endif
 
   return 0;
