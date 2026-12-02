@@ -37,6 +37,7 @@
           <td>
             <a href="http://msdn.microsoft.com/visualc/">Microsoft
             Visual C++</a><br>
+            <a href="https://cmake.org/">CMake</a><br>
           </td>
 
           <td>
@@ -65,15 +66,19 @@
             glibc-devel</a><br>
             <a href="ftp://ftp.gnu.org/pub/gnu/make/">gnu
             make</a><br>
-            <a href=
-            "http://gcc.gnu.org/ml/libstdc++/2000-q2/msg00700/sstream">
-            sstream</a><br>
+            <a href="https://cmake.org/">CMake</a>, or autoconf,
+            automake and libtool<br>
+            <a href="https://www.openssl.org/">OpenSSL</a>
+            (development files)<br>
+            Ubuntu: <b>sudo apt install build-essential cmake
+            libssl-dev</b> (and <b>autoconf automake libtool</b>
+            for the Autotools build)<br>
           </td>
 
           <td>
             <a href=
             "http://www.rpmfind.net/linux/rpm2html/search.php?query=ruby">
-            Ruby</a><br>
+            Ruby</a> (Ubuntu: <b>ruby</b>)<br>
           </td>
         </tr>
 
@@ -137,6 +142,13 @@
     </table>
 
     <br/><hr/>
+    <h1>Regenerating the FIX sources</h1>
+
+    <p><b>spec/generate.sh</b> needs <a href=
+    "http://xmlsoft.org/XSLT/xsltproc.html">xsltproc</a> and Ruby
+    (Ubuntu: <b>sudo apt install ruby xsltproc</b>).</p>
+
+    <br/><hr/>
     <h1>Optional Dependencies</h1>
 
     <ul>
@@ -152,6 +164,7 @@
       <li>
         <a href=
         "http://www.postgresql.org/download/">PostgreSQL</a>
+        (Ubuntu: <b>libpq-dev</b>)
       </li>
     </ul>
   </div>

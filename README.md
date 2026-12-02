@@ -1,50 +1,52 @@
-# Quickfix
+# QuickFIX (hanlonlab fork)
 
-[![Build Status](https://travis-ci.org/quickfix/quickfix.svg?branch=master)](https://travis-ci.org/quickfix/quickfix)
+Fork of [QuickFIX](https://github.com/quickfix/quickfix) used by [SHIFT](https://github.com/hanlonlab/shift-main). It supports servers that need more than 150 concurrent client connections, ARM-based servers, and a custom `FIX50SP2` specification (`spec/FIX50SP2.xml`) that adds the messages SHIFT uses.
 
-## BUILDING AND INSTALLING
+## Dependencies (Ubuntu 22.04 / 24.04)
 
-    Full instructions:
-        See doc/html/building.html
+    sudo apt install build-essential cmake libssl-dev
 
-    Quick instructions:
-        ./bootstrap
-        ./configure
-        make
-        make check
-        sudo make install
+Additional packages:
 
-For SunOS and AIX have a look at README.SunOS and README.AIX.
+| Needed for | Packages |
+| --- | --- |
+| Autotools build | `autoconf automake libtool` |
+| `make check` and `spec/generate.sh` | `ruby xsltproc` |
+| PostgreSQL support (`-DHAVE_POSTGRESQL=ON`, experimental) | `libpq-dev` |
 
---------------------------------------------------------------------
+## Building with CMake
 
-It is possible to build many components with a relatively newer version of cmake.
+    mkdir build && cd build
+    cmake -DCMAKE_BUILD_TYPE=Release -DHAVE_SSL=ON -DCMAKE_INSTALL_PREFIX=/usr/local ..
+    make -j$(nproc)
+    sudo make install
 
+Options: `HAVE_SSL`, `HAVE_MYSQL`, `HAVE_POSTGRESQL`, `HAVE_ODBC`, `HAVE_PYTHON`, `HAVE_PYTHON3`, `QUICKFIX_SHARED_LIBS` (default `ON`), `QUICKFIX_EXAMPLES` (default `ON`) and `QUICKFIX_TESTS` (default `ON`).
 
-For example on Windows,
+On Windows, run the same `cmake` command with a Visual Studio generator and `-DOPENSSL_ROOT_DIR=<path to openssl>`.
 
-mkdir build
-cd build
-cmake  -DHAVE_SSL=ON -G "Visual Studio 15 2017 Win64" -DCMAKE_INSTALL_PREFIX:PATH="install-path" -DOPENSSL_ROOT_DIR="path to openssl" ..
-Then build in Visual Studio or on command prompt.
+## Building with Autotools
 
-On Linux (with system openssl),
+    ./bootstrap
+    ./configure --with-openssl
+    make -j$(nproc)
+    make check
+    sudo make install
 
-cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DHAVE_SSL=ON -DCMAKE_INSTALL_PREFIX:PATH="install-path" ..
-make -j 4 install
+`./configure --help` lists all options (`--with-python3`, `--with-ruby`, `--with-mysql`, `--with-postgresql`, `--prefix`). `README.AIX` and `README.SunOS` cover those platforms and `README.SSL` covers SSL. Full documentation: `doc/html/building.html`.
 
-If one has Ninja then (with system openssl),
+## Regenerating the FIX sources
 
-cmake -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DHAVE_SSL=ON -DCMAKE_INSTALL_PREFIX:PATH="install-path" ..
-ninja install
+The headers in `src/C++`, `src/python` and `src/ruby` are generated from `spec/*.xml` and committed. After editing a spec, regenerate them and commit the result:
 
-Alternatively, you can build and install quickfix using [vcpkg](https://github.com/Microsoft/vcpkg/) dependency manager:
+    cd spec && ./generate.sh
 
-    git clone https://github.com/Microsoft/vcpkg.git
-    cd vcpkg
-    ./bootstrap-vcpkg.sh
-    ./vcpkg integrate install
-    ./vcpkg install quickfix
+or, from a CMake build directory:
 
-The quickfix port in vcpkg is kept up to date by Microsoft team members and community contributors. If the version is out of date, please [create an issue or pull request](https://github.com/Microsoft/vcpkg) on the vcpkg repository.
+    cmake --build . --target generate
 
+This needs `ruby` and `xsltproc`. Messages missing from the spec have no header, so tests and applications can only use the messages the spec defines.
+
+## Continuous integration
+
+The workflows in `.github/workflows` are paused and run only when started manually from the Actions tab (`workflow_dispatch`). To re-enable them, add `push` and `pull_request` back to each `on:` section.

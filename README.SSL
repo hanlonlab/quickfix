@@ -18,11 +18,7 @@ $ make
 
 2. Windows
 
-The Visual Studio project will have to be configured to find the OpenSSL headers and libs.
-
-#define HAVE_SSL 1
-
-will be required in src/config_windows.h
+Run CMake with -DHAVE_SSL=ON and -DOPENSSL_ROOT_DIR="path to openssl".
 
 --------------------------------------------------------------
 USING SSL FILES WITHOUT BUILDING QUICKFIX WITH OPENSSL SUPPORT
