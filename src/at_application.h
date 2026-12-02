@@ -35,7 +35,7 @@
 #include "fix50sp1/NewOrderSingle.h"
 #include "fix50sp1/SecurityDefinition.h"
 #include "fix50sp2/NewOrderSingle.h"
-#include "fix50sp2/SecurityDefinition.h"
+#include "fix50sp2/SecurityList.h"
 #include <map>
 
 class MessageCracker : public FIX::MessageCracker {
@@ -62,8 +62,8 @@ public:
     process(message, sessionID);
   }
 
-  void onMessage(const FIX50SP2::SecurityDefinition &message, const FIX::SessionID &sessionID) {
-    FIX50SP2::SecurityDefinition echo = message;
+  void onMessage(const FIX50SP2::SecurityList &message, const FIX::SessionID &sessionID) {
+    FIX50SP2::SecurityList echo = message;
     FIX::Session::sendToTarget(echo, sessionID);
   }
 
