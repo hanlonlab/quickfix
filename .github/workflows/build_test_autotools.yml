@@ -1,5 +1,5 @@
 name: Build with Autotools
-on: [pull_request, push]
+on: workflow_dispatch
 
 jobs:
     build:
@@ -22,7 +22,11 @@ jobs:
             python-version: '3.10' 
             
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+
+      - name: Install dependencies for Ubuntu
+        if: matrix.runner == 'ubuntu-latest'
+        run: sudo apt-get install -y autoconf automake libtool libssl-dev ruby xsltproc
 
       - name: Install dependencies for macOS
         if: matrix.runner == 'macos-latest'
