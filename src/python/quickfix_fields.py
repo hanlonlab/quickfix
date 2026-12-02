@@ -42749,3 +42749,129 @@ class SelfMatchPreventionInstruction(quickfix.IntField):
 		else:
 			quickfix.IntField.__init__(self, 2964, data)
 
+class LiquidityAction(quickfix.IntField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.IntField.__init__(self, 2966)
+		else:
+			quickfix.IntField.__init__(self, 2966, data)
+
+class LiquidityMode(quickfix.IntField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.IntField.__init__(self, 2967)
+		else:
+			quickfix.IntField.__init__(self, 2967, data)
+
+class SwapType(quickfix.IntField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.IntField.__init__(self, 2968)
+		else:
+			quickfix.IntField.__init__(self, 2968, data)
+
+class QuoteOnly(quickfix.BoolField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.BoolField.__init__(self, 2969)
+		else:
+			quickfix.BoolField.__init__(self, 2969, data)
+
+class Slippage(quickfix.DoubleField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.DoubleField.__init__(self, 2970)
+		else:
+			quickfix.DoubleField.__init__(self, 2970, data)
+
+class ExtraData(quickfix.StringField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.StringField.__init__(self, 2971)
+		else:
+			quickfix.StringField.__init__(self, 2971, data)
+
+class Notes(quickfix.StringField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.StringField.__init__(self, 2972)
+		else:
+			quickfix.StringField.__init__(self, 2972, data)
+
+class TokenName(quickfix.StringField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.StringField.__init__(self, 2973)
+		else:
+			quickfix.StringField.__init__(self, 2973, data)
+
+class TokenQty(quickfix.DoubleField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.DoubleField.__init__(self, 2974)
+		else:
+			quickfix.DoubleField.__init__(self, 2974, data)
+
+class MinTokenReceived(quickfix.DoubleField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.DoubleField.__init__(self, 2975)
+		else:
+			quickfix.DoubleField.__init__(self, 2975, data)
+
+class MaxTokenSpent(quickfix.DoubleField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.DoubleField.__init__(self, 2976)
+		else:
+			quickfix.DoubleField.__init__(self, 2976, data)
+
+class NoTokens(quickfix.IntField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.IntField.__init__(self, 2977)
+		else:
+			quickfix.IntField.__init__(self, 2977, data)
+
+class NoSwaps(quickfix.IntField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.IntField.__init__(self, 2978)
+		else:
+			quickfix.IntField.__init__(self, 2978, data)
+
+class AccountIndex(quickfix.IntField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.IntField.__init__(self, 2979)
+		else:
+			quickfix.IntField.__init__(self, 2979, data)
+
+class NoResults(quickfix.IntField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.IntField.__init__(self, 2989)
+		else:
+			quickfix.IntField.__init__(self, 2989, data)
+
+class Sender(quickfix.StringField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.StringField.__init__(self, 2990)
+		else:
+			quickfix.StringField.__init__(self, 2990, data)
+
+class PrivKey(quickfix.StringField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.StringField.__init__(self, 2991)
+		else:
+			quickfix.StringField.__init__(self, 2991, data)
+
+class Nonce(quickfix.StringField):
+	def __init__(self, data = None):
+		if data == None:
+			quickfix.StringField.__init__(self, 2992)
+		else:
+			quickfix.StringField.__init__(self, 2992, data)
+

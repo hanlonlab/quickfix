@@ -79390,4 +79390,238 @@ module Quickfix
 		end
 	end
 
+	class LiquidityAction < Quickfix::IntField
+		def LiquidityAction.field
+			return 2966
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2966)
+			else
+				super(2966, data)
+			end
+		end
+	end
+
+	class LiquidityMode < Quickfix::IntField
+		def LiquidityMode.field
+			return 2967
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2967)
+			else
+				super(2967, data)
+			end
+		end
+	end
+
+	class SwapType < Quickfix::IntField
+		def SwapType.field
+			return 2968
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2968)
+			else
+				super(2968, data)
+			end
+		end
+	end
+
+	class QuoteOnly < Quickfix::BoolField
+		def QuoteOnly.field
+			return 2969
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2969)
+			else
+				super(2969, data)
+			end
+		end
+	end
+
+	class Slippage < Quickfix::DoubleField
+		def Slippage.field
+			return 2970
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2970)
+			else
+				super(2970, data)
+			end
+		end
+	end
+
+	class ExtraData < Quickfix::StringField
+		def ExtraData.field
+			return 2971
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2971)
+			else
+				super(2971, data)
+			end
+		end
+	end
+
+	class Notes < Quickfix::StringField
+		def Notes.field
+			return 2972
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2972)
+			else
+				super(2972, data)
+			end
+		end
+	end
+
+	class TokenName < Quickfix::StringField
+		def TokenName.field
+			return 2973
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2973)
+			else
+				super(2973, data)
+			end
+		end
+	end
+
+	class TokenQty < Quickfix::DoubleField
+		def TokenQty.field
+			return 2974
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2974)
+			else
+				super(2974, data)
+			end
+		end
+	end
+
+	class MinTokenReceived < Quickfix::DoubleField
+		def MinTokenReceived.field
+			return 2975
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2975)
+			else
+				super(2975, data)
+			end
+		end
+	end
+
+	class MaxTokenSpent < Quickfix::DoubleField
+		def MaxTokenSpent.field
+			return 2976
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2976)
+			else
+				super(2976, data)
+			end
+		end
+	end
+
+	class NoTokens < Quickfix::IntField
+		def NoTokens.field
+			return 2977
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2977)
+			else
+				super(2977, data)
+			end
+		end
+	end
+
+	class NoSwaps < Quickfix::IntField
+		def NoSwaps.field
+			return 2978
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2978)
+			else
+				super(2978, data)
+			end
+		end
+	end
+
+	class AccountIndex < Quickfix::IntField
+		def AccountIndex.field
+			return 2979
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2979)
+			else
+				super(2979, data)
+			end
+		end
+	end
+
+	class NoResults < Quickfix::IntField
+		def NoResults.field
+			return 2989
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2989)
+			else
+				super(2989, data)
+			end
+		end
+	end
+
+	class Sender < Quickfix::StringField
+		def Sender.field
+			return 2990
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2990)
+			else
+				super(2990, data)
+			end
+		end
+	end
+
+	class PrivKey < Quickfix::StringField
+		def PrivKey.field
+			return 2991
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2991)
+			else
+				super(2991, data)
+			end
+		end
+	end
+
+	class Nonce < Quickfix::StringField
+		def Nonce.field
+			return 2992
+		end
+		def initialize(data = nil)
+			if( data == nil )
+				super(2992)
+			else
+				super(2992, data)
+			end
+		end
+	end
+
 end
