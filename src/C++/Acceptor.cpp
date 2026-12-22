@@ -117,16 +117,22 @@ Session *Acceptor::getSession(const std::string &msg, Responder &responder) {
     TargetCompID targetCompID(clSenderCompID);
     SessionID sessionID(beginString, senderCompID, targetCompID);
 
-    Sessions::iterator i = m_sessions.find(sessionID);
-    if (i != m_sessions.end()) {
-      i->second->setResponder(&responder);
-      return i->second;
+    Session *session = getSession(sessionID);
+    if (session) {
+      session->setResponder(&responder);
+      return session;
     }
   } catch (FieldNotFound &) {}
   return 0;
 }
 
+std::set<SessionID> Acceptor::getSessions() const {
+  std::lock_guard<std::recursive_mutex> lock(Session::s_mutex);
+  return m_sessionIDs;
+}
+
 Session *Acceptor::getSession(const SessionID &sessionID) const {
+  std::lock_guard<std::recursive_mutex> lock(Session::s_mutex);
   Sessions::const_iterator i = m_sessions.find(sessionID);
   if (i != m_sessions.end()) {
     return i->second;
@@ -136,6 +142,7 @@ Session *Acceptor::getSession(const SessionID &sessionID) const {
 }
 
 const Dictionary *const Acceptor::getSessionSettings(const SessionID &sessionID) const {
+  std::lock_guard<std::recursive_mutex> lock(Session::s_mutex);
   try {
     return &m_settings.get(sessionID);
   } catch (ConfigError &) {
@@ -149,6 +156,7 @@ void Acceptor::start() EXCEPT(ConfigError, RuntimeError) {
   }
 
   m_processing = true;
+  m_stopping = false;
   m_stop = false;
 
   try {
@@ -173,6 +181,7 @@ void Acceptor::block() EXCEPT(ConfigError, RuntimeError) {
   }
 
   m_processing = true;
+  m_stopping = false;
   m_stop = false;
   onConfigure(m_settings);
   onInitialize(m_settings);
@@ -190,6 +199,7 @@ bool Acceptor::poll() EXCEPT(ConfigError, RuntimeError) {
 
     m_processing = true;
     if (m_firstPoll) {
+      m_stopping = false;
       m_stop = false;
       onConfigure(m_settings);
       onInitialize(m_settings);
@@ -209,7 +219,12 @@ void Acceptor::stop(bool force) {
 
   std::vector<Session *> enabledSessions;
 
-  Sessions sessions = m_sessions;
+  Sessions sessions;
+  {
+    std::lock_guard<std::recursive_mutex> lock(Session::s_mutex);
+    m_stopping = true;
+    sessions = m_sessions;
+  }
   Sessions::iterator i = sessions.begin();
   for (; i != sessions.end(); ++i) {
     Session *pSession = Session::lookupSession(i->first);
@@ -239,7 +254,11 @@ void Acceptor::stop(bool force) {
 }
 
 bool Acceptor::isLoggedOn() const {
-  Sessions sessions = m_sessions;
+  Sessions sessions;
+  {
+    std::lock_guard<std::recursive_mutex> lock(Session::s_mutex);
+    sessions = m_sessions;
+  }
   for (Sessions::value_type const &sessionIDWithSession : sessions) {
     if (sessionIDWithSession.second->isLoggedOn()) {
       return true;

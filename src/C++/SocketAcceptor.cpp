@@ -25,6 +25,7 @@
 
 #include "Exceptions.h"
 #include "Session.h"
+#include "SessionFactory.h"
 #include "Settings.h"
 #include "SocketAcceptor.h"
 #include "Utility.h"
@@ -47,6 +48,66 @@ SocketAcceptor::~SocketAcceptor() {
   SocketConnections::iterator iter;
   for (iter = m_connections.begin(); iter != m_connections.end(); ++iter) {
     delete iter->second;
+  }
+}
+
+SocketAcceptor::SessionToPort SocketAcceptor::sessionToPort() const {
+  std::lock_guard<std::recursive_mutex> lock(Session::s_mutex);
+  return m_sessionToPort;
+}
+
+void SocketAcceptor::setSessionFilter(SessionFilter filter) {
+  if (!isStopped()) {
+    throw ConfigError("Set the session filter before starting the acceptor");
+  }
+  m_filter = std::move(filter);
+}
+
+// Only called on the socket thread. An accepted socket may predate another
+// socket's registration, so also refresh an existing same-port session.
+bool SocketAcceptor::allowLogon(const std::string &message, uint16_t port, Sessions &allowed) {
+  try {
+    Message header;
+    if (!header.setStringHeader(message) || header.getHeader().getField<MsgType>() != MsgType_Logon)
+      return false;
+    const SessionID id = ~header.getSessionID();
+    const auto existing = m_sessionToPort.find(id);
+    if (existing != m_sessionToPort.end()) {
+      if (existing->second != port)
+        return false;
+      allowed.insert(id);
+      return true;
+    }
+    const Dictionary &defaults = m_settings.get();
+    if (!port || defaults.getInt(SOCKET_ACCEPT_PORT) != port ||
+        defaults.getString(CONNECTION_TYPE) != "acceptor" ||
+        defaults.getString(BEGINSTRING) != id.getBeginString().getValue() ||
+        defaults.getString(SENDERCOMPID) != id.getSenderCompID().getValue() ||
+        !m_filter(id))
+      return false;
+
+    // Never call the application's admission check under the registry lock.
+    // Session's constructor registers globally before create() finishes.
+    // Exclude lookups and stop's snapshot until all indexes agree.
+    std::lock_guard<std::recursive_mutex> lock(Session::s_mutex);
+    if (m_stopping || isStopped() || Session::doesSessionExist(id))
+      return false;
+    SessionSettings candidate;
+    candidate.set(defaults);
+    candidate.set(id, Dictionary());
+    SessionFactory factory(m_application, m_messageStoreFactory, m_pLogFactory);
+    std::unique_ptr<Session> session(factory.create(id, candidate.get(id)));
+    m_settings.set(id, Dictionary());
+    m_sessions.emplace(id, session.get());
+    session.release();
+    m_sessionIDs.insert(id);
+    m_portToSessions.at(port).insert(id);
+    m_sessionToPort.emplace(id, port);
+    allowed.insert(id);
+    return true;
+  } catch (const std::exception &) {
+    getLog()->onEvent("Could not register incoming session");
+    return false;
   }
 }
 

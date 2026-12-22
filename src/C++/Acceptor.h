@@ -74,11 +74,11 @@ public:
 
   Session *getSession(const std::string &msg, Responder &);
 
-  const std::set<SessionID> &getSessions() const { return m_sessionIDs; }
+  std::set<SessionID> getSessions() const;
   Session *getSession(const SessionID &sessionID) const;
   const Dictionary *const getSessionSettings(const SessionID &sessionID) const;
 
-  bool has(const SessionID &id) const { return m_sessions.find(id) != m_sessions.end(); }
+  bool has(const SessionID &id) const { return getSession(id) != nullptr; }
 
   bool isStopped() const { return m_stop; }
 
@@ -86,6 +86,8 @@ public:
   MessageStoreFactory &getMessageStoreFactory() const { return m_messageStoreFactory; }
 
 private:
+  friend class SocketAcceptor;
+  bool m_stopping = false; // protected by Session::s_mutex, closed before the logout snapshot
   void initialize() EXCEPT(ConfigError);
 
   /// Implemented to configure acceptor

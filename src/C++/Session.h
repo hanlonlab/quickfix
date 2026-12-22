@@ -39,6 +39,7 @@
 #include <functional>
 #include <map>
 #include <queue>
+#include <mutex>
 #include <utility>
 
 namespace FIX {
@@ -336,7 +337,9 @@ private:
   static Sessions s_sessions;
   static SessionIDs s_sessionIDs;
   static Sessions s_registered;
-  static Mutex s_mutex;
+  friend class Acceptor;
+  friend class SocketAcceptor;
+  static std::recursive_mutex s_mutex;
 };
 } // namespace FIX
 

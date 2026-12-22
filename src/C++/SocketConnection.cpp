@@ -159,6 +159,10 @@ bool SocketConnection::read(SocketAcceptor &acceptor, SocketServer &server) {
         }
       }
 
+      if (acceptor.m_filter && !acceptor.allowLogon(message, socket_hostport(m_socket), m_sessions)) {
+        server.getMonitor().drop(m_socket);
+        return false;
+      }
       m_pSession = Session::lookupSession(message, true);
       if (!isValidSession()) {
         m_pSession = 0;

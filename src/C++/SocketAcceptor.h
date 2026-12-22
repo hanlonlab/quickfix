@@ -26,6 +26,7 @@
 #pragma warning(disable : 4503 4355 4786 4290)
 #endif
 
+#include <functional>
 #include "Acceptor.h"
 #include "SocketConnection.h"
 #include "SocketServer.h"
@@ -43,9 +44,16 @@ public:
 
   virtual ~SocketAcceptor();
 
-  const SessionToPort &sessionToPort() { return m_sessionToPort; }
+  SessionToPort sessionToPort() const;
+
+  // Configure before start. Unknown Logons on an existing listener may inherit
+  // DEFAULT settings after application approval. Normal logon checks still run.
+  using SessionFilter = std::function<bool(const SessionID &)>;
+  void setSessionFilter(SessionFilter filter);
 
 private:
+  bool allowLogon(const std::string &message, uint16_t port, std::set<SessionID> &allowed);
+  SessionFilter m_filter;
   bool readSettings(const SessionSettings &);
 
   typedef std::set<SessionID> Sessions;
